@@ -14,7 +14,8 @@ import {
   CheckCircle2, 
   ArrowRight,
   ShieldCheck,
-  Zap
+  Zap,
+  MapPin
 } from "lucide-react";
 
 export default function Home() {

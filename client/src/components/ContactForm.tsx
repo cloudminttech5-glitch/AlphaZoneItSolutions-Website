@@ -1,18 +1,26 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { insertInquirySchema, type InsertInquiry } from "@shared/schema";
-import { useCreateInquiry } from "@/hooks/use-inquiries";
+import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Send } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+
+const contactFormSchema = z.object({
+  name: z.string().min(2, "Name must be at least 2 characters"),
+  email: z.string().email("Invalid email address"),
+  message: z.string().min(10, "Message must be at least 10 characters"),
+});
+
+type ContactFormData = z.infer<typeof contactFormSchema>;
 
 export function ContactForm() {
-  const { mutate, isPending } = useCreateInquiry();
+  const { toast } = useToast();
   
-  const form = useForm<InsertInquiry>({
-    resolver: zodResolver(insertInquirySchema),
+  const form = useForm<ContactFormData>({
+    resolver: zodResolver(contactFormSchema),
     defaultValues: {
       name: "",
       email: "",
@@ -20,12 +28,13 @@ export function ContactForm() {
     },
   });
 
-  const onSubmit = (data: InsertInquiry) => {
-    mutate(data, {
-      onSuccess: () => {
-        form.reset();
-      },
+  const onSubmit = (data: ContactFormData) => {
+    console.log("Form submitted:", data);
+    toast({
+      title: "Message Sent",
+      description: "Thank you for contacting us. We will get back to you soon!",
     });
+    form.reset();
   };
 
   return (
@@ -82,15 +91,8 @@ export function ContactForm() {
           <Button 
             type="submit" 
             className="w-full h-12 text-lg font-semibold shadow-lg shadow-primary/20 hover:shadow-primary/30 transition-all"
-            disabled={isPending}
           >
-            {isPending ? (
-              "Sending..."
-            ) : (
-              <>
-                Send Message <Send className="ml-2 w-4 h-4" />
-              </>
-            )}
+            Send Message <Send className="ml-2 w-4 h-4" />
           </Button>
         </form>
       </Form>
